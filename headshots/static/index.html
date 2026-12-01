@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster Headshots</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300A9E0'/%3E%3Ccircle cx='16' cy='12' r='6' fill='%23004165'/%3E%3Cpath d='M5 29c1.5-7 6-10 11-10s9.5 3 11 10z' fill='%23004165'/%3E%3C/svg%3E">
+<style>
+:root{
+  /* DSU brand: DSU Blue #004165 (primary), Trojan Blue #00A9E0 (accent), LightGRAY #F4F4F4, DarkGRAY #4D4F53 */
+  --dsu-blue:#004165; --trojan-blue:#00A9E0; --light-gray:#F4F4F4; --dark-gray:#4D4F53;
+  --bg:var(--light-gray); --panel:#ffffff; --ink:var(--dark-gray); --head:var(--dsu-blue); --muted:#66696e; --line:#d9dcdf;
+  --brand:var(--dsu-blue); --brand-ink:#ffffff; --hi:var(--trojan-blue); --link:var(--dsu-blue);
+  --ok:#2f8a4c; --bad:#c23b2f; --soft:#e9ebed;
+  --check-a:#e4e6e8; --check-b:#ffffff; --shadow:0 1px 2px rgba(0,65,101,.06),0 4px 16px rgba(0,65,101,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#06192a; --panel:#0c2538; --ink:var(--light-gray); --head:#ffffff; --muted:#adafaf; --line:#1c3b52;
+    --brand:var(--trojan-blue); --brand-ink:#00283f; --hi:var(--trojan-blue); --link:var(--trojan-blue);
+    --ok:#4cbb6c; --bad:#ef6b5e; --soft:#12304a; --check-a:#173449; --check-b:#0f2a3e; --shadow:none; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:16px 24px;background:var(--dsu-blue);color:#fff;border-bottom:4px solid var(--trojan-blue)}
+header h1{font-size:18px;margin:0;letter-spacing:.2px}
+header .tag{font-size:12px;color:rgba(255,255,255,.78)}
+.logo{width:30px;height:30px;border-radius:7px;background:var(--trojan-blue);display:grid;place-items:center}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.top{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+@media (max-width:900px){.top{grid-template-columns:1fr}}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--head);text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px}
+input[type=text],input[type=url],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid var(--hi);outline-offset:-1px}
+.row{display:flex;gap:10px;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(.97)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.link{background:none;border:none;padding:4px 6px;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:14px;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--brand)}
+.check small{display:block;color:var(--muted);font-size:12px}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.settings .field{margin-bottom:14px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+#jobbar{margin-top:22px;display:none}
+.jobhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.jobhead h2{margin:0;font-size:20px;color:var(--head)}
+.jobhead .meta{color:var(--muted);font-size:13px}
+.progress{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:4px 0 16px}
+.progress div{height:100%;width:0;background:var(--hi);transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+@media (max-width:600px){main{padding:16px 16px 48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.jobhead h2{font-size:18px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card.off{opacity:.45}
+.thumb{aspect-ratio:4/5;background:var(--soft);position:relative;display:grid;place-items:center;overflow:hidden}
+.thumb.alpha{background-color:var(--check-b);background-image:linear-gradient(45deg,var(--check-a) 25%,transparent 25%),linear-gradient(-45deg,var(--check-a) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--check-a) 75%),linear-gradient(-45deg,transparent 75%,var(--check-a) 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb .none{color:var(--muted);font-size:13px}
+.num{position:absolute;top:8px;left:8px;background:var(--dsu-blue);color:#fff;font-weight:700;font-size:12px;padding:2px 7px;border-radius:5px}
+.sel{position:absolute;top:8px;right:8px;width:20px;height:20px;accent-color:var(--brand);cursor:pointer}
+.state{position:absolute;bottom:8px;left:8px;right:8px;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.66);color:#fff;text-align:center}
+.state.done{background:var(--ok)}.state.error{background:var(--bad)}
+.state.working::after{content:"";display:inline-block;width:10px;height:10px;margin-left:6px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cbody{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.cbody input{padding:6px 8px;font-size:14px;font-weight:600}
+.cbody .foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);min-height:22px}
+.cbody .foot a{color:var(--link);font-weight:600;text-decoration:none}
+.cbody .errtxt{color:var(--bad);font-size:12px}
+.recent{margin-top:34px}
+.recent h3{font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--head);margin:0 0 10px}
+.recent ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.recent li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line)}
+.recent li:first-child{border-top:none}
+.recent a{color:var(--head);font-weight:600;text-decoration:none}
+.recent .when{color:var(--muted);font-size:13px}
+.pill{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--muted);font-weight:600}
+.pill.done{color:var(--ok)}.pill.processing,.pill.queued{color:var(--link)}.pill.error{color:var(--bad)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.blocked{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.blocked summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.blocked[open] summary{color:var(--head)}
+.blocked ol{padding-left:20px;margin:8px 0}.blocked li{margin:6px 0}
+.bm{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:13px;padding:4px 10px;border-radius:6px;text-decoration:none;cursor:grab}
+.banner{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--hi);border-left-width:4px;border-radius:10px;padding:12px 16px;margin:0 0 18px;font-weight:600}
+.banner .spin{width:16px;height:16px;border:2px solid var(--hi);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.banner.bad{border-color:var(--bad);color:var(--bad)}.banner.bad .spin,.banner.ok .spin{display:none}
+.banner.ok{border-color:var(--ok)}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="18" height="18" viewBox="0 0 32 32"><circle cx="16" cy="11" r="7" fill="#004165"/><path d="M3 31c1.6-8 6.6-11.5 13-11.5S27.4 23 29 31z" fill="#004165"/></svg></div>
+  <div><h1>Roster Headshots</h1><div class="tag">Roster page in, transparent PNGs out</div></div>
+</header>
+<main>
+  <div class="banner" id="banner" hidden><span class="spin"></span><span id="bannerText"></span></div>
+  <section class="top">
+    <div class="panel">
+      <form id="scanForm">
+        <label class="f" for="url">Roster page URL</label>
+        <div class="row">
+          <input id="url" type="url" required placeholder="https://godordt.com/sports/womens-basketball/roster" autocomplete="url">
+          <button class="btn primary" id="scanBtn" type="submit">Find players</button>
+        </div>
+        <label class="check"><input type="checkbox" id="includeStaff"> <span>Include coaches &amp; staff</span></label>
+        <p class="hint">Works with Sidearm sites (most college programs) and many others. You'll get to review names before anything is processed.</p>
+        <p class="err" id="scanErr" hidden></p>
+      </form>
+      <details class="blocked" id="blockedBox">
+        <summary>Blocked site? Send the roster from your own browser</summary>
+        <p>Some sites block servers but let normal visitors in. This bookmark button sends the roster page and its photos from your browser to the app.</p>
+        <ol>
+          <li>Drag this button to your browser's bookmarks bar: <a class="bm" id="bookmarklet" href="#" title="Drag me to your bookmarks bar">Send to Roster Headshots</a></li>
+          <li>Open the team's roster page as you normally would.</li>
+          <li>Click the bookmark. This app opens in a new window with the players ready to review.</li>
+        </ol>
+        <p class="hint">If nothing happens, allow pop-ups for that site and click it again.</p>
+      </details>
+    </div>
+    <div class="panel settings">
+      <div class="field">
+        <label class="f" for="maxEdge">Max size (long edge)</label>
+        <div class="unit"><input id="maxEdge" type="number" min="50" max="8000" step="10"><span>px</span></div>
+      </div>
+      <div class="field">
+        <label class="f" for="model">Background removal</label>
+        <select id="model"></select>
+        <p class="hint" id="modelHint"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="removeBg" checked><span>Remove background<small>Turn off to only resize</small></span></label>
+      <label class="check"><input type="checkbox" id="trim"><span>Trim empty space<small>Crop to the player; varies image sizes</small></span></label>
+      <label class="check"><input type="checkbox" id="matting"><span>Extra-fine edges<small>Alpha matting: slower, can help with hair</small></span></label>
+    </div>
+  </section>
+
+  <section id="jobbar">
+    <div class="jobhead">
+      <div>
+        <h2 id="jobTitle"></h2>
+        <div class="meta" id="jobMeta"></div>
+      </div>
+      <div class="toolbar" id="jobTools"></div>
+    </div>
+    <div class="progress" id="progWrap" hidden><div id="prog"></div></div>
+    <p class="err" id="jobErr" hidden></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="recent" id="recentWrap" hidden>
+    <h3>Recent rosters</h3>
+    <ul id="recent"></ul>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cfg = null, job = null, pollTimer = null, edits = {};
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("rh:"+k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("rh:"+k, JSON.stringify(v)); } catch {} }
+};
+
+async function api(path, opts = {}){
+  const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts});
+  const ct = r.headers.get("content-type") || "";
+  const body = ct.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(body && body.error ? body.error : ("HTTP " + r.status));
+  return body;
+}
+
+function settings(){
+  return {
+    max_edge: parseInt($("#maxEdge").value, 10) || cfg.default_max_edge,
+    model: $("#model").value, remove_bg: $("#removeBg").checked,
+    trim: $("#trim").checked, alpha_matting: $("#matting").checked,
+  };
+}
+function saveSettings(){ store.set("settings", settings()); updateModelHint(); }
+function updateModelHint(){
+  const m = cfg.models.find(m => m.id === $("#model").value);
+  $("#modelHint").textContent = m && !m.downloaded ? "This model downloads automatically the first time it's used (can take a few minutes)." : "";
+  $("#model").disabled = $("#trim").disabled = $("#matting").disabled = !$("#removeBg").checked;
+}
+
+async function init(){
+  cfg = await api("/api/config");
+  $("#model").innerHTML = cfg.models.map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join("");
+  const s = store.get("settings", {});
+  $("#maxEdge").value = s.max_edge || cfg.default_max_edge;
+  $("#model").value = cfg.models.some(m => m.id === s.model) ? s.model : cfg.default_model;
+  if (s.remove_bg === false) $("#removeBg").checked = false;
+  $("#trim").checked = !!s.trim; $("#matting").checked = !!s.alpha_matting;
+  ["#maxEdge","#model","#removeBg","#trim","#matting"].forEach(id => $(id).addEventListener("change", saveSettings));
+  updateModelHint();
+  $("#includeStaff").checked = !!store.get("includeStaff", false);
+  $("#includeStaff").addEventListener("change", e => store.set("includeStaff", e.target.checked));
+  $("#bookmarklet").href = bookmarklet();
+  $("#bookmarklet").addEventListener("click", e => { e.preventDefault(); alert("Drag this button to your bookmarks bar, then click it while you're on a roster page."); });
+  window.addEventListener("hashchange", route);
+  if (location.pathname === "/import") runImport(); else route();
+  loadRecent();
+}
+
+/* ---------- "Send to Roster Headshots" bookmarklet ----------
+   Runs on the roster page in the user's own browser (which the site lets in),
+   opens this app at /import and hands over the page HTML, then fetches the photos
+   the app asks for and passes them across with postMessage. */
+function bookmarklet(){
+  const A = location.origin;
+  const code = `(()=>{const A=${JSON.stringify(A)};const w=window.open(A+'/import','rh_import');` +
+    `if(!w){alert('Roster Headshots: allow pop-ups for this site, then click the bookmark again.');return;}` +
+    `let sent=false;const L=async e=>{if(e.origin!==A||e.source!==w)return;const d=e.data||{};` +
+    `if(d.type==='rh-ready'&&!sent){sent=true;w.postMessage({type:'rh-page',url:location.href,html:document.documentElement.outerHTML},A);}` +
+    `else if(d.type==='rh-fetch'){for(const u of d.urls){const m={type:'rh-image',url:u,ok:false};` +
+    `try{const r=await fetch(u,{credentials:'include'});m.status=r.status;if(r.ok){m.blob=await r.blob();m.ok=true;}}catch(x){m.error=String(x);}` +
+    `w.postMessage(m,A);}w.postMessage({type:'rh-fetch-done'},A);window.removeEventListener('message',L);}};` +
+    `window.addEventListener('message',L);})();`;
+  return "javascript:" + encodeURIComponent(code);
+}
+
+function banner(text, kind){
+  $("#banner").hidden = !text; $("#bannerText").textContent = text || "";
+  $("#banner").className = "banner" + (kind ? " " + kind : "");
+}
+
+async function runImport(){
+  history.replaceState(null, "", "/");
+  const opener = window.opener;
+  if (!opener) { banner("This window opens from the “Send to Roster Headshots” bookmark. Open a roster page in your browser and click the bookmark there.", "bad"); $("#blockedBox").open = true; return; }
+  const inbox = [];
+  let wake = null;
+  window.addEventListener("message", e => {
+    if (e.source !== opener || !e.data || typeof e.data.type !== "string") return;
+    inbox.push(e.data); wake && wake();
+  });
+  const next = (types, ms) => new Promise(resolve => {
+    const t0 = Date.now();
+    const check = () => {
+      const i = inbox.findIndex(m => types.includes(m.type));
+      if (i >= 0) { wake = null; return resolve(inbox.splice(i, 1)[0]); }
+      if (Date.now() - t0 > ms) { wake = null; return resolve(null); }
+      wake = check; setTimeout(check, 250);
+    };
+    check();
+  });
+
+  banner("Receiving the roster page from your browser…");
+  const ping = setInterval(() => { try { opener.postMessage({type:"rh-ready"}, "*"); } catch {} }, 400);
+  const page = await next(["rh-page"], 15000);
+  clearInterval(ping);
+  if (!page) { banner("The roster page didn't arrive. Go back to the roster tab and click the bookmark again.", "bad"); return; }
+
+  let host = ""; try { host = new URL(page.url).host; } catch {}
+  banner(`Reading the roster from ${host}…`);
+  let j;
+  try { j = await api("/api/import", {method:"POST", body: JSON.stringify({url: page.url, html: page.html, include_staff: $("#includeStaff").checked})}); }
+  catch (err) { banner(err.message, "bad"); return; }
+
+  const byUrl = {};
+  j.items.forEach(i => { if (i.image_url) (byUrl[i.image_url] ||= []).push(i.idx); });
+  const urls = Object.keys(byUrl);
+  let copied = 0, seen = 0;
+  const uploads = [];
+  if (urls.length) {
+    opener.postMessage({type:"rh-fetch", urls}, "*");
+    banner(`Copying photos from your browser: 0 of ${urls.length}`);
+    for (;;) {
+      const m = await next(["rh-image", "rh-fetch-done"], 45000);
+      if (!m || m.type === "rh-fetch-done") break;
+      seen++;
+      if (m.ok && m.blob && byUrl[m.url]) {
+        for (const idx of byUrl[m.url]) {
+          uploads.push(fetch(`/api/jobs/${j.id}/source/${idx}`, {method:"POST", body:m.blob, headers:{"Content-Type":"application/octet-stream"}})
+            .then(r => { if (r.ok) copied++; }).catch(() => {}));
+        }
+      }
+      banner(`Copying photos from your browser: ${seen} of ${urls.length}`);
+    }
+    await Promise.all(uploads);
+  }
+  const copiedPhotos = Math.min(copied, urls.length);
+  banner(copiedPhotos >= urls.length
+    ? `Got ${j.items.length} people and all ${urls.length} photos from ${host}. Check the names, then click Process.`
+    : `Got ${j.items.length} people from ${host}. ${copiedPhotos} of ${urls.length} photos came through your browser; the server will try to download the rest.`, "ok");
+  edits = {};
+  location.hash = "job=" + j.id;
+  loadRecent();
+}
+
+function route(){
+  const m = location.hash.match(/^#job=([\w-]+)/);
+  if (m) openJob(m[1]); else { job = null; $("#jobbar").style.display = "none"; }
+}
+
+$("#scanForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("#scanBtn"); btn.disabled = true; btn.textContent = "Reading page…";
+  $("#scanErr").hidden = true; banner("");
+  try {
+    const j = await api("/api/scan", {method:"POST", body: JSON.stringify({url: $("#url").value, include_staff: $("#includeStaff").checked})});
+    edits = {};
+    location.hash = "job=" + j.id;
+    loadRecent();
+  } catch (err) {
+    $("#scanErr").textContent = err.message; $("#scanErr").hidden = false;
+    if (/bookmark/i.test(err.message)) $("#blockedBox").open = true;
+  } finally { btn.disabled = false; btn.textContent = "Find players"; }
+});
+
+async function openJob(id){
+  clearTimeout(pollTimer);
+  try { job = await api("/api/jobs/" + id); }
+  catch { $("#jobbar").style.display = "none"; return; }
+  render();
+  if (["queued","processing"].includes(job.status)) poll();
+}
+
+function poll(){
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(async () => {
+    try { job = await api("/api/jobs/" + job.id); updateCards(); renderHead(); } catch {}
+    if (job && ["queued","processing"].includes(job.status)) poll(); else loadRecent();
+  }, 1200);
+}
+
+const busy = () => job && ["queued","processing"].includes(job.status);
+const STATE = {pending:"Waiting", downloading:"Downloading", processing:"Removing background", done:"Done", error:"Failed", skipped:"Skipped", "no-photo":"No photo on site"};
+
+function renderHead(){
+  const items = job.items, sel = items.filter(i => i.selected), done = items.filter(i => i.state === "done");
+  $("#jobbar").style.display = "block";
+  $("#jobTitle").textContent = job.title;
+  const host = (() => { try { return new URL(job.url).host; } catch { return job.url; } })();
+  const st = job.settings && job.settings.max_edge ? ` · last run ${job.settings.max_edge}px${job.settings.remove_bg === false ? ", resize only" : ""}` : "";
+  $("#jobMeta").innerHTML = `${items.length} found on <a href="${esc(job.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(host)}</a>${job.imported ? " (sent from your browser)" : ""}${st}`;
+  const tools = [];
+  if (busy()) {
+    tools.push(`<span class="pill processing">${done.length} / ${sel.length} done</span>`);
+    tools.push(`<button class="btn small" id="cancelBtn">Stop</button>`);
+  } else {
+    tools.push(`<button class="btn small link" id="allBtn">Select all</button><button class="btn small link" id="noneBtn">None</button>`);
+    tools.push(`<button class="btn primary" id="goBtn">${job.status === "scanned" ? "Process" : "Process again"} (${countSelected()})</button>`);
+    if (done.length) tools.push(`<a class="btn" href="/api/jobs/${job.id}/zip">Download all (.zip)</a>`);
+    tools.push(`<button class="btn small link" id="delBtn" title="Delete this roster and its files">Delete</button>`);
+  }
+  $("#jobTools").innerHTML = tools.join("");
+  const total = sel.length || 1, finished = items.filter(i => i.selected && ["done","error"].includes(i.state)).length;
+  $("#progWrap").hidden = !(busy() || job.status === "done");
+  $("#prog").style.width = (100 * finished / total) + "%";
+  const showErr = job.error && !busy();
+  $("#jobErr").hidden = !showErr; $("#jobErr").textContent = showErr ? job.error : "";
+  bindTools();
+}
+
+function countSelected(){ return job.items.filter(i => isSel(i)).length; }
+function isSel(i){ return (edits[i.idx]?.selected ?? i.selected) && !!i.image_url; }
+
+function bindTools(){
+  $("#goBtn") && ($("#goBtn").onclick = start);
+  $("#cancelBtn") && ($("#cancelBtn").onclick = () => api(`/api/jobs/${job.id}/cancel`, {method:"POST"}));
+  $("#allBtn") && ($("#allBtn").onclick = () => setAll(true));
+  $("#noneBtn") && ($("#noneBtn").onclick = () => setAll(false));
+  $("#delBtn") && ($("#delBtn").onclick = async () => {
+    if (!confirm("Delete this roster and its processed images?")) return;
+    await api(`/api/jobs/${job.id}`, {method:"DELETE"}); location.hash = ""; loadRecent();
+  });
+}
+function setAll(v){ job.items.forEach(i => { if (i.image_url) (edits[i.idx] ||= {}).selected = v; }); render(); }
+
+function thumbFor(i){
+  if (i.state === "done" && i.file) return {src:`/api/jobs/${job.id}/files/${encodeURIComponent(i.file)}?v=${job.created}-${encodeURIComponent(JSON.stringify(job.settings))}`, alpha:true};
+  if (i.source_file) return {src:`/api/jobs/${job.id}/source/${i.idx}`, alpha:false};
+  return {src:i.image_url, alpha:false};
+}
+
+function render(){
+  renderHead();
+  $("#grid").innerHTML = job.items.map(i => {
+    const t = thumbFor(i), name = edits[i.idx]?.name ?? i.name;
+    return `<div class="card ${isSel(i) || busy() ? "" : "off"}" data-idx="${i.idx}">
+      <div class="thumb ${t.alpha ? "alpha" : ""}">
+        ${t.src ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(t.src)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'none',textContent:'Preview unavailable'}))">` : `<span class="none">No photo</span>`}
+        ${i.number ? `<span class="num">#${esc(i.number)}</span>` : ""}
+        ${i.image_url ? `<input class="sel" type="checkbox" ${isSel(i) ? "checked" : ""} ${busy() ? "disabled" : ""} title="Include">` : ""}
+        <div class="state" hidden></div>
+      </div>
+      <div class="cbody">
+        <input type="text" value="${esc(name)}" ${busy() ? "disabled" : ""} aria-label="File name">
+        <div class="foot"><span class="info"></span><span class="dl"></span></div>
+        <div class="errtxt" hidden></div>
+      </div></div>`;
+  }).join("");
+  $("#grid").querySelectorAll(".card").forEach(c => {
+    const idx = +c.dataset.idx;
+    const cb = c.querySelector(".sel");
+    cb && cb.addEventListener("change", () => { (edits[idx] ||= {}).selected = cb.checked; c.classList.toggle("off", !cb.checked); renderHead(); });
+    c.querySelector("input[type=text]").addEventListener("input", e => { (edits[idx] ||= {}).name = e.target.value; });
+  });
+  updateCards();
+}
+
+function updateCards(){
+  job.items.forEach(i => {
+    const c = $(`#grid .card[data-idx="${i.idx}"]`); if (!c) return;
+    const st = c.querySelector(".state"), working = ["downloading","processing"].includes(i.state);
+    const show = busy() ? i.selected : ["done","error","no-photo"].includes(i.state) && i.selected !== false || i.state === "no-photo";
+    st.hidden = !show || (i.state === "done" && !busy());
+    st.className = "state " + (i.state === "done" ? "done" : i.state === "error" ? "error" : working ? "working" : "");
+    st.textContent = STATE[i.state] || i.state;
+    const t = thumbFor(i), img = c.querySelector(".thumb img");
+    if (img && t.src && img.getAttribute("src") !== t.src) { img.src = t.src; c.querySelector(".thumb").classList.toggle("alpha", t.alpha); }
+    c.querySelector(".info").textContent = i.state === "done" && i.size ? `${i.size[0]}×${i.size[1]}` : "";
+    c.querySelector(".dl").innerHTML = i.state === "done" && i.file ? `<a href="/api/jobs/${job.id}/files/${encodeURIComponent(i.file)}?dl=1">PNG ↓</a>` : "";
+    const et = c.querySelector(".errtxt"); et.hidden = i.state !== "error"; et.textContent = i.error || "";
+    c.querySelectorAll("input").forEach(x => x.disabled = busy());
+  });
+}
+
+async function start(){
+  const s = settings();
+  if (s.max_edge < 50 || s.max_edge > 8000) { alert("Max size must be between 50 and 8000 px."); return; }
+  const items = job.items.map(i => ({idx:i.idx, selected:isSel(i), name:(edits[i.idx]?.name ?? i.name)}));
+  if (!items.some(i => i.selected)) { alert("Select at least one player."); return; }
+  try {
+    job = await api(`/api/jobs/${job.id}/process`, {method:"POST", body: JSON.stringify({...s, items})});
+    edits = {}; render(); poll(); loadRecent();
+  } catch (err) { alert(err.message); }
+}
+
+async function loadRecent(){
+  try {
+    const list = await api("/api/jobs");
+    $("#recentWrap").hidden = !list.length;
+    $("#recent").innerHTML = list.slice(0, 25).map(j => `<li>
+      <a href="#job=${j.id}">${esc(j.title)}</a>
+      <span class="row"><span class="pill ${j.status}">${j.status === "scanned" ? "not processed" : j.status === "done" ? `${j.done}/${j.total} done` : j.status}</span>
+      <span class="when">${new Date(j.created * 1000).toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}</span></span></li>`).join("");
+  } catch {}
+}
+
+init();
+</script>
+</body>
+</html>
